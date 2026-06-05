@@ -1,36 +1,74 @@
-const { notImplemented } = require('../util/notImplemented');
-/** @see tests/unit/core/Mempool.test.js */
+/**
+ * Pool of unconfirmed transactions awaiting inclusion in a block.
+ */
 class Mempool {
   constructor() {
     this.transactions = new Map();
   }
 
+  /**
+   * Add a transaction to the mempool.
+   * Rejects coinbase, duplicates, and invalid signatures.
+   */
   add(transaction) {
-    notImplemented('Mempool.add');
+    if (transaction.isCoinbase()) {
+      throw new Error('Coinbase transactions cannot be added to mempool');
+    }
+
+    if (this.transactions.has(transaction.id)) {
+      throw new Error('Transaction already in mempool');
+    }
+
+    if (!transaction.verify()) {
+      throw new Error('Invalid transaction signature');
+    }
+
+    this.transactions.set(transaction.id, transaction);
   }
 
+  /**
+   * Remove a transaction by ID.
+   */
   remove(transactionId) {
-    notImplemented('Mempool.remove');
+    this.transactions.delete(transactionId);
   }
 
+  /**
+   * Remove many transactions by their IDs.
+   */
   removeMany(ids) {
-    notImplemented('Mempool.removeMany');
+    for (const id of ids) {
+      this.transactions.delete(id);
+    }
   }
 
+  /**
+   * Get pending transactions (up to limit).
+   */
   getPending(limit = 100) {
-    notImplemented('Mempool.getPending');
+    const all = Array.from(this.transactions.values());
+    return all.slice(0, limit);
   }
 
+  /**
+   * Check if a transaction is in the mempool.
+   */
   has(transactionId) {
-    notImplemented('Mempool.has');
+    return this.transactions.has(transactionId);
   }
 
+  /**
+   * Clear all pending transactions.
+   */
   clear() {
-    notImplemented('Mempool.clear');
+    this.transactions.clear();
   }
 
+  /**
+   * Number of pending transactions.
+   */
   size() {
-    notImplemented('Mempool.size');
+    return this.transactions.size;
   }
 }
 
